@@ -49,7 +49,6 @@ public class AuthService {
         try {
             user = userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException ex) {
-            // eyni anda iki qeydiyyat: DB unique constraint tutdu
             throw new EmailAlreadyExistsException();
         }
 
@@ -59,7 +58,6 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        // email və ya parol səhv olsa eyni mesaj: hansının yanlış olduğunu açıqlamırıq
         User user = userRepository.findByEmail(normalize(request.getEmail()))
                 .filter(u -> passwordEncoder.matches(request.getPassword(), u.getPassword()))
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));

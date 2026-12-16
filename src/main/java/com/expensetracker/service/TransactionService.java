@@ -77,7 +77,6 @@ public class TransactionService {
         log.info("Transaction deleted, id={}", id);
     }
 
-    /** Başqasının əməliyyatı üçün də 404 qaytarır: varlığını açıqlamırıq. */
     private Transaction findOwnedOrThrow(Long id) {
         return repository.findByIdAndUserId(id, SecurityUtils.getCurrentUserId())
                 .orElseThrow(() -> ResourceNotFoundException.transaction(id));

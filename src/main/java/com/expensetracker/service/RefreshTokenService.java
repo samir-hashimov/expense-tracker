@@ -31,7 +31,6 @@ public class RefreshTokenService {
     @Value("${app.jwt.refresh-token-expiration-ms}")
     private long refreshExpirationMs;
 
-    /** Yeni token yaradır. İstifadəçiyə xam token qaytarılır, DB-də yalnız hash-i qalır. */
     @Transactional
     public String create(User user) {
         byte[] bytes = new byte[48];
@@ -47,14 +46,12 @@ public class RefreshTokenService {
         return rawToken;
     }
 
-    /** Tokeni yoxlayır, ləğv edir (rotation) və sahibini qaytarır. */
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public User verifyAndRevoke(String rawToken) {
         RefreshToken token = repository.findByToken(hash(rawToken))
                 .orElseThrow(() -> new UnauthorizedException("Invalid refresh token"));
 
         if (token.isRevoked()) {
-            // Ləğv olunmuş token yenidən istifadə olunub: şübhəli hal, bütün sessiyaları bağla
             log.warn("Revoked refresh token reuse detected, userId={}", token.getUser().getId());
             repository.revokeAllByUserId(token.getUser().getId());
             throw new UnauthorizedException("Refresh token has been revoked");
