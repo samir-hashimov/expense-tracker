@@ -3,6 +3,7 @@ package com.expensetracker;
 import com.expensetracker.config.SecurityConfig;
 import com.expensetracker.controller.TransactionController;
 import com.expensetracker.dao.entity.User;
+import com.expensetracker.ratelimit.RateLimiterService;
 import com.expensetracker.security.JwtService;
 import com.expensetracker.security.RestAuthenticationEntryPoint;
 import com.expensetracker.service.TransactionService;
@@ -25,10 +26,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(TransactionController.class)
-@Import({SecurityConfig.class, JwtService.class, RestAuthenticationEntryPoint.class})
+@Import({SecurityConfig.class, JwtService.class, RestAuthenticationEntryPoint.class, RateLimiterService.class})
 @TestPropertySource(properties = {
-        "app.jwt.secret=test-secret-key-at-least-32-characters-long!!",
-        "app.jwt.access-token-expiration-ms=60000"
+        "app.jwt.secret",
+        "app.jwt.access-token-expiration-ms"
 })
 class TransactionControllerSecurityTest {
 

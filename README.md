@@ -75,6 +75,7 @@ Copy `.env.example` to `.env` and fill in your values. If `.env` is missing, def
 | `DB_PASSWORD` | `postgres` |
 | `JWT_SECRET` | development key (at least 32 characters; always override in production) |
 
+Rate limits can be changed in `application.properties` (`app.rate-limit.*`).
 ### 3. Run
 
 ```bash
@@ -119,7 +120,9 @@ All responses use a common envelope:
 ```
 
 ## Security design
-
+- Rate limiting (token bucket, in-memory): login, register and refresh allow 10 requests
+  per minute per IP; all other API calls allow 100 per minute per user. Exceeding a limit
+  returns `429 Too Many Requests` with `Retry-After` and `X-RateLimit-*` headers.
 - Passwords are hashed with BCrypt.
 - Access tokens are short-lived (15 min); refresh tokens last 7 days.
 - Refresh tokens are random values stored **hashed** (SHA-256) in the database.
@@ -137,3 +140,4 @@ _Add screenshots of the login page, dashboard, transactions list and monthly sum
 - Custom user-defined categories and budget limits
 - Export to CSV / PDF
 - Integration tests with Testcontainers
+- Redis-backed rate limiting (for example Bucket4j) so limits are shared across several servers

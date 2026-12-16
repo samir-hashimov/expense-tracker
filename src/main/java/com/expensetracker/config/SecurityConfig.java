@@ -15,6 +15,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import com.expensetracker.ratelimit.RateLimitFilter;
+import com.expensetracker.ratelimit.RateLimiterService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
@@ -39,6 +42,8 @@ public class SecurityConfig {
 
     private final JwtService jwtService;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
+    private final RateLimiterService rateLimiterService;   // yeni
+    private final ObjectMapper objectMapper;               // yeni
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -54,7 +59,9 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService),
-                        UsernamePasswordAuthenticationFilter.class);
+                        UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(new RateLimitFilter(rateLimiterService, objectMapper),
+                        JwtAuthenticationFilter.class);
 
         return http.build();
     }
