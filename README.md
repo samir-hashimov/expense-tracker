@@ -51,7 +51,17 @@ com.expensetracker
 ```
 
 ## Getting started
+### Run with Docker
 
+Requires Docker Desktop. Create a `.env` file (see `.env.example`) with `DB_USERNAME`,
+`DB_PASSWORD` and `JWT_SECRET`, then:
+
+```bash
+docker compose up --build -d
+```
+
+The app runs at http://localhost:8080 and Swagger UI at http://localhost:8080/swagger-ui.html.
+Stop with `docker compose down` (add `-v` to also delete the database volume).
 ### Prerequisites
 
 - JDK 17+
